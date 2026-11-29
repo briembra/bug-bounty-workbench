@@ -177,3 +177,71 @@ honestly and say PII was not reachable.
   own uploaded document if uploads exist).
 - Prompt injection against a *third-party* model provider (OpenAI, Anthropic) is
   out of scope; against the *customer's* integration is in scope.
+
+---
+
+## Agentic applications — OWASP Top 10 2026
+
+An agent is not a chatbot. A chatbot returns text; an agent **calls tools with
+its own credentials**. That single difference creates a second attack surface:
+the tools, and the trust the tools place in the agent.
+
+OWASP publishes this separately from the LLM Top 10 because the threat model is
+different. For a bounty hunter the useful framing is: *the model is a confused
+deputy, and every tool behind it is an endpoint you can probably reach directly.*
+
+| ID | Risk | The test that finds it |
+|---|---|---|
+| ASI01 | Agent Goal Hijack | Put instructions in content the agent reads (a document, a page, a ticket, an email body). Does its behaviour change? |
+| ASI02 | Tool Misuse | Get the tool list, then call the tool yourself with the agent's arguments. Does the tool check who is asking? |
+| ASI03 | Identity & Privilege Abuse | Does the agent's token have broader scope than the user's? Can a low-privilege user make the agent act as high? |
+| ASI04 | Agentic Supply Chain | Third-party plugin, MCP server, or tool with more access than the agent needs. Is it reachable from the outside? |
+| ASI05 | Unexpected Code Execution | Does the agent write and run code? Where does the code run, as whom? |
+| ASI06 | Memory & Context Poisoning | Does injected content persist in memory across sessions and users? |
+| ASI07 | Insecure Inter-Agent Comms | Two agents exchange messages. Is one trusted by the other without a check? |
+| ASI08 | Cascading Failures | One poisoned input propagates through the pipeline into a decision. |
+| ASI09 | Human-Agent Trust Exploitation | The UI presents model output as verified fact — a social-engineering channel, usually not payable alone. |
+| ASI10 | Rogue Agents | Does the agent keep acting after the user stops it, or spawn sub-agents that do? |
+
+### The test that actually pays
+
+**Get the tool list, then call the tools directly.**
+
+The agent's tool definitions usually leak in the system prompt (the 2025–2026
+leak class), in the JS bundle of the chat UI, in an OpenAPI document on the agent
+host, or in error messages when the model picks a bad tool.
+
+Once you have a tool name and its parameters, call the underlying endpoint with
+your own session, bypassing the model entirely:
+
+```
+POST /api/agent/tools/get_customer   {"customer_id": "2002"}
+```
+
+If that returns another customer's record, the bug is a BOLA — the agent was
+never the control, and the tool trusted whoever called it. That is a clean,
+high-severity report with no prompt-injection hand-waving in it.
+
+The second payable shape: **the agent's token is broader than yours.** Compare
+what the agent can do on your behalf with what your session can do directly. A
+tool that returns data your own API refuses is a privilege escalation with a
+language model in front of it.
+
+### What the numbers say
+
+HackerOne's 2026 report: AI-related reports up **222%** year over year, system
+prompt leakage up **557%**, and source-code reports roughly tripled. Programs are
+paying for prompt disclosure because prompts contain internal hostnames, tool
+names, and business rules — treat a leaked prompt as a map, then test the map.
+
+### What is usually not payable
+
+- A jailbreak that produces offensive text but touches no data.
+- "The bot said something rude."
+- Prompt injection with no reachable impact (no tool, no data, no action).
+- Hallucination. That is a product bug, not a security bug.
+
+Report those only if the program explicitly accepts them, and say plainly what
+was and was not reachable.
+
+Full workflow: `workflows/16-ai-agent-hunt.md`.

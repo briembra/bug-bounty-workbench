@@ -1,6 +1,59 @@
 # Changelog
 
-## 1.3.7 - 2026-11-27
+## 1.4.0 — 2026-11-29
+
+More tools, more surface, research behind both.
+
+**Six new tools, all stdlib-only.**
+
+- `tools/har.py` — HAR or Burp XML export → endpoint inventory and a markdown
+  surface map. Normalises ids, tags params by class, and lists the
+  **authorization test surface** (object ids in paths and params).
+- `tools/openapi.py` — rank an OpenAPI/Swagger spec by test value: object id, no
+  declared auth, write method, deprecated-but-routed, object ref in the body.
+- `tools/authz.py` — two sessions, one URL list, GET only. Flags where both
+  accounts get the same answer, suppresses public resources with an anonymous
+  probe, rate limited and capped.
+- `tools/jsdiff.py` — extract endpoints from a JS bundle, or diff two bundles or
+  two `har.py` inventories. Ids normalised, so a new id is not new surface.
+- `tools/ev.py` — rank programs by expected value per hour (median bounty, payout
+  speed, recent resolutions, surface age, new assets, crowding). Missing fields
+  become stated assumptions.
+- `tools/report_lint.py` — the mechanical half of the submission gate: title,
+  summary, numbered steps, request line, response status, impact language,
+  evidence, scope, two accounts, CVSS, redaction, placeholders, length.
+
+**Three new references.**
+
+- `references/27-modern-techniques-2026.md` — parser differentials, modern
+  authorization shapes, source in scope, XS-leaks and the ETag length oracle,
+  SSRF via redirect loops, ORM and error-based disclosure, error-based SSTI,
+  Next.js cache poisoning, SOAPwn, agent surfaces, supply chain, and what changed
+  in scoring. Built from OWASP Top 10:2025, OWASP Agentic Top 10 2026,
+  PortSwigger Top 10 Techniques 2025, the HackerOne 2026 report and CWE Top 25
+  2025.
+- `references/28-source-review.md` — route table, guard order, sinks, secrets,
+  tests as documentation, and how to prove a code finding against the running app.
+- `references/29-authz-modern-patterns.md` — nested objects, bulk endpoints,
+  second routes, exports, GraphQL node lookups, state machines, confused-deputy
+  services, ids in cookies and claims, missing function-level authz.
+
+**Three new workflows, two new checklists.**
+
+- `workflows/14-new-surface-diff.md`, `workflows/15-source-review.md`,
+  `workflows/16-ai-agent-hunt.md`.
+- `checklists/modern-2026.md`, `checklists/source-review.md`.
+
+**Two new commands** — `/bbw-diff` and `/bbw-source`. 27 total.
+
+**Data** — `data/sinks.txt` (SSRF/redirect/file parameter names) and
+`data/highrisk-params.txt` (names that have paid before, with the class).
+
+**`references/15`** gains the OWASP Top 10 for Agentic Applications 2026 table
+(ASI01–ASI10), the test that actually pays (get the tool list, call the tools
+directly, check whether the tool re-authorises), and the HackerOne 2026 numbers.
+
+## 1.3.7 — 2026-11-27
 
 Namespace is not an object. Re-run before you write up.
 

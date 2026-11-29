@@ -18,10 +18,23 @@ scope.py ──► subdomains.py ──► probe.py ──► exposure.py
                                           └─ graphql.py
 ```
 
+Once you are inside an authenticated app:
+
+```
+har.py ──► openapi.py ──► authz.py ──► idor.py
+jsdiff.py (old vs new bundle / inventory) ──► the class command
+```
+
 Then, per finding:
 
 ```
-jwt_tool.py    idor.py    cvss.py    report.py    scope_diff.py
+jwt_tool.py    cvss.py    report.py    report_lint.py    scope_diff.py
+```
+
+And before you pick a target:
+
+```
+ev.py (programs.json → ranked shortlist)
 ```
 
 ---
@@ -234,7 +247,7 @@ python tools/sync_commands.py --target opencode --dry-run
 ```
 
 Codex gets its frontmatter trimmed to the keys it defines. Re-running is
-idempotent: it overwrites the same 25 files and never touches anything else in
+idempotent: it overwrites the same 27 files and never touches anything else in
 the directory. For Claude Code and OpenCode it also installs the skill
 (`SKILL.md` + `AGENTS.md`) into the agent's skill directory.
 
@@ -250,6 +263,94 @@ python tools/check_links.py
 ```
 
 Run it before any commit that adds or renames a file.
+
+---
+
+## har.py
+
+Turn a browser HAR or a Burp XML export into an endpoint inventory. Browsing the
+app is the recon; this reads the result.
+
+```bash
+python tools/har.py capture.har -o inventory.json --markdown map.md
+python tools/har.py burp-export.xml --markdown map.md
+```
+
+Output: hosts with status and type counts, every endpoint normalised so
+`/orders/123` and `/orders/456` are one row, params and body fields, and an
+**authorization test surface** — object ids in the path and in params. Feeds
+`authz.py`.
+
+## openapi.py
+
+Rank an OpenAPI/Swagger spec by test value.
+
+```bash
+python tools/openapi.py openapi.json --markdown api.md
+python tools/openapi.py swagger.json --public-only
+python tools/openapi.py openapi.json --min-score 4 -o api.json
+```
+
+Scores an endpoint up for: object id in path or query, no declared auth, write
+method, deprecated but still routed, object reference in the body. JSON only;
+convert YAML first.
+
+## authz.py
+
+Two sessions, one URL list, GET only. Finds where both accounts get the same
+answer — the BOLA signature.
+
+```bash
+python tools/authz.py urls.txt --a session-a.json --b session-b.json --rate 3 --cap 200
+```
+
+Session files are `{"headers": {"Cookie": "..."}}`. Verdicts: `check-high`
+(identical answer, sensitive fields), `check`, `public` (identical with no session
+— not a bug), `closed`, `inconclusive`. Rate limited, capped, bounded threads, and
+it stops at the floor you set.
+
+Read it as a shortlist. A `check` still needs the object to belong to B and a
+re-run from a clean state.
+
+## jsdiff.py
+
+Extract endpoints from a JS bundle, or diff two bundles or two inventories.
+
+```bash
+python tools/jsdiff.py app.js --markdown js-map.md
+python tools/jsdiff.py old.js new.js --added --markdown new-surface.md
+python tools/jsdiff.py old.json new.json --inventory-diff --markdown new-endpoints.md
+```
+
+Ids are normalised, so a new order id is not a new endpoint. The added list is
+the new surface; the removed list is where the orphans are.
+
+## ev.py
+
+Rank programs by expected value per hour.
+
+```bash
+python tools/ev.py programs.json --markdown engagements/shortlist.md
+python tools/ev.py programs.json --set acme.median_bounty=900 --set acme.payout_days=18
+```
+
+Factors: median bounty, payout speed, recent resolutions, surface age, new assets,
+and report crowding per asset. Every missing field becomes a stated assumption, so
+a guess never looks like a measurement. Fill the numbers with `--set` before
+committing a day to a program.
+
+## report_lint.py
+
+The mechanical half of the submission gate.
+
+```bash
+python tools/report_lint.py findings/<slug>/report.md --platform hackerone --strict
+```
+
+Checks: specific title, summary with substance, three-plus numbered steps, a
+request line, a response status, attacker-gain language, an evidence path, the
+in-scope asset, two-account language, a CVSS vector, unredacted secrets,
+placeholders, and length. Required failures exit 1 under `--strict`.
 
 ---
 

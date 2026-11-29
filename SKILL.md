@@ -17,7 +17,7 @@ Read this file first. It routes. Everything deep lives in `references/`,
 `workflows/`, `checklists/`, and `templates/`.
 
 > **How this is used:** paste the block in [`PROMPT.md`](PROMPT.md) into your
-> agent. It clones the repository, installs the 25 commands for whichever agent
+> agent. It clones the repository, installs the 27 commands for whichever agent
 > is running (`tools/sync_commands.py`), loads this file and `AGENTS.md`, then
 > waits for a target. Per-agent detail is in [`INSTALL.md`](INSTALL.md). If you
 > are the agent reading this, install the commands, then continue at the
@@ -103,14 +103,14 @@ If a reply is longer than it needs to be, it is wrong even if it is correct.
 
 ## Command index
 
-25 commands ship with this method. Each is a complete procedure in `commands/`
+27 commands ship with this method. Each is a complete procedure in `commands/`
 with its own input, steps, output shape and stop conditions. The full index is
 [`commands/README.md`](commands/README.md).
 
 | Stage | Commands |
 |---|---|
 | Start | [`/bbw-hunt`](commands/hunt.md) · [`/bbw-programs`](commands/programs.md) |
-| Setup | [`/bbw-scope`](commands/scope.md) · [`/bbw-recon`](commands/recon.md) · [`/bbw-surface`](commands/surface.md) |
+| Setup | [`/bbw-scope`](commands/scope.md) · [`/bbw-recon`](commands/recon.md) · [`/bbw-surface`](commands/surface.md) · [`/bbw-diff`](commands/diff.md) · [`/bbw-source`](commands/source.md) |
 | Hunt | [`/bbw-idor`](commands/idor.md) · [`/bbw-auth`](commands/auth.md) · [`/bbw-ssrf`](commands/ssrf.md) · [`/bbw-xss`](commands/xss.md) · [`/bbw-injection`](commands/injection.md) · [`/bbw-files`](commands/files.md) · [`/bbw-logic`](commands/logic.md) · [`/bbw-api`](commands/api.md) · [`/bbw-graphql`](commands/graphql.md) · [`/bbw-cloud`](commands/cloud.md) · [`/bbw-secrets`](commands/secrets.md) · [`/bbw-cache`](commands/cache.md) · [`/bbw-takeover`](commands/takeover.md) · [`/bbw-mobile`](commands/mobile.md) · [`/bbw-ai`](commands/ai.md) |
 | Finish | [`/bbw-chain`](commands/chain.md) · [`/bbw-score`](commands/score.md) · [`/bbw-report`](commands/report.md) · [`/bbw-dedup`](commands/dedup.md) · [`/bbw-submit`](commands/submit.md) |
 
@@ -131,8 +131,10 @@ Pick the entry point from what the user gave you.
 | A program URL or handle | [scope and rules](references/02-scope-and-rules.md) → [new program workflow](workflows/01-new-program.md) |
 | A list of domains/hosts | [recon](references/03-recon.md) → [recon pass](workflows/02-recon-pass.md) |
 | A live web app, "hunt it" | [attack surface](references/04-attack-surface-mapping.md) → pick a class below |
+| A release shipped, two versions exist | [new surface](workflows/14-new-surface-diff.md) → [modern techniques](references/27-modern-techniques-2026.md) |
+| A repo that is in scope | [source review](references/28-source-review.md) → [workflow](workflows/15-source-review.md) |
 | "I have a 401/403" or a login page | [auth and sessions](references/05-authentication-and-sessions.md) |
-| "I have two accounts" or object ids | [BOLA/IDOR](references/06-authorization-idor-bola.md) |
+| "I have two accounts" or object ids | [BOLA/IDOR](references/06-authorization-idor-bola.md) → [modern authz patterns](references/29-authz-modern-patterns.md) |
 | A parameter, form, or API field | [injection](references/07-injection.md), [XSS](references/09-xss-and-client-side.md) |
 | A URL fetcher, import, webhook, preview | [SSRF](references/08-ssrf.md) |
 | A file upload, export, archive | [file handling](references/10-file-handling.md) |
@@ -140,7 +142,7 @@ Pick the entry point from what the user gave you.
 | A REST/GraphQL API or mobile app | [API and GraphQL](references/12-api-and-graphql.md) |
 | S3/GCS/Azure/Firebase/K8s/CI | [cloud and infrastructure](references/13-cloud-and-infrastructure.md) |
 | JavaScript bundles, source maps | [secrets and JS](references/14-secrets-and-js-analysis.md) |
-| A chatbot, assistant, RAG, agent | [AI and LLM surfaces](references/15-ai-and-llm-surfaces.md) |
+| A chatbot, assistant, RAG, agent | [AI and LLM surfaces](references/15-ai-and-llm-surfaces.md) → [agent hunt](workflows/16-ai-agent-hunt.md) |
 | Cache headers, proxies, HTTP/2 | [caching and protocol](references/16-caching-and-protocol.md) |
 | Dangling CNAME, dead SaaS page | [subdomain takeover](references/17-subdomain-takeover.md) |
 | An APK/IPA/desktop client | [mobile and thick clients](references/18-mobile-and-thick-clients.md) |
@@ -266,8 +268,14 @@ python tools/unauth_json.py alive.json -o collections.json
 python tools/graphql.py https://target/graphql --introspect
 python tools/jwt_tool.py "<token>"
 python tools/idor.py --a a.json --b b.json
+python tools/authz.py urls.txt --a a.json --b b.json
+python tools/har.py capture.har -o inventory.json --markdown map.md
+python tools/openapi.py openapi.json --markdown api.md
+python tools/jsdiff.py old.js new.js --markdown new-surface.md
+python tools/ev.py programs.json --markdown shortlist.md
 python tools/cvss.py "AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N"
 python tools/report.py finding.yaml -o report.md
+python tools/report_lint.py findings/<slug>/report.md --strict
 ```
 
 Read [tooling](references/24-tooling.md) before using them. Each tool prints what
@@ -314,10 +322,13 @@ If a task requires one of these, say so and propose the in-scope alternative.
 [03 recon](references/03-recon.md),
 [04 attack surface](references/04-attack-surface-mapping.md),
 [24 tooling](references/24-tooling.md),
-[26 mindset](references/26-mindset-and-process.md)
+[26 mindset](references/26-mindset-and-process.md),
+[27 modern techniques 2026](references/27-modern-techniques-2026.md),
+[28 source review](references/28-source-review.md)
 
 **Classes** — [05 auth/session](references/05-authentication-and-sessions.md),
 [06 BOLA/IDOR](references/06-authorization-idor-bola.md),
+[29 modern authz](references/29-authz-modern-patterns.md),
 [07 injection](references/07-injection.md),
 [08 SSRF](references/08-ssrf.md),
 [09 XSS/client](references/09-xss-and-client-side.md),
@@ -352,7 +363,10 @@ If a task requires one of these, say so and propose the in-scope alternative.
 [takeover](workflows/10-hunt-subdomain-takeover.md),
 [AI assistants](workflows/11-ai-assistant-deep-dive.md),
 [submit](workflows/12-report-and-submit.md),
-[dedup](workflows/13-dedup-check.md)
+[dedup](workflows/13-dedup-check.md),
+[new surface diff](workflows/14-new-surface-diff.md),
+[source review](workflows/15-source-review.md),
+[AI agent hunt](workflows/16-ai-agent-hunt.md)
 
 **Checklists** — [auth](checklists/auth.md), [idor](checklists/idor.md),
 [injection](checklists/injection.md), [ssrf](checklists/ssrf.md),
@@ -361,6 +375,8 @@ If a task requires one of these, say so and propose the in-scope alternative.
 [cloud](checklists/cloud.md), [secrets](checklists/secrets.md),
 [session](checklists/session.md), [caching](checklists/caching.md),
 [takeover](checklists/takeover.md), [ai](checklists/ai-llm.md),
+[modern 2026](checklists/modern-2026.md),
+[source review](checklists/source-review.md),
 [submission](checklists/submission.md)
 
 **Prompts** — [recon planner](prompts/recon-planner.md),

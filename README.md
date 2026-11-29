@@ -9,7 +9,7 @@ Install this for me: https://github.com/briembra/bug-bounty-workbench
 An agent skill for authorized bug bounty hunting — from picking a program to a
 report a triager accepts without asking a question.
 
-**25 slash commands. 26 references. 13 workflows. 15 checklists.**
+**27 slash commands. 29 references. 16 workflows. 17 checklists.**
 Works in Claude Code, OpenCode, Codex, Cursor, or any agent that can read a file.
 
 ---
@@ -22,7 +22,7 @@ Run this in the user's project directory:
 npx github:briembra/bug-bounty-workbench setup
 ```
 
-It detects which agent it is running in, writes the 25 commands and the method
+It detects which agent it is running in, writes the 27 commands and the method
 into that agent's directories, and prints the next step. Then read `SKILL.md`
 (router) and `AGENTS.md` (binding conduct) before touching any target.
 
@@ -86,7 +86,7 @@ Or drive the steps yourself:
 
 ---
 
-## The 25 commands
+## The 27 commands
 
 | Stage | Command | Purpose |
 |---|---|---|
@@ -95,6 +95,8 @@ Or drive the steps yourself:
 | Setup | `/bbw-scope` | Build and verify the scope file. |
 | Setup | `/bbw-recon` | Subdomain discovery and fingerprinting. |
 | Setup | `/bbw-surface` | Map one host before testing it. |
+| Setup | `/bbw-diff` | Diff two versions to find the newest surface. |
+| Setup | `/bbw-source` | Review a repo that is in scope. |
 | Hunt | `/bbw-idor` | Broken object-level authorization. |
 | Hunt | `/bbw-auth` | Auth, session, OAuth, JWT. |
 | Hunt | `/bbw-ssrf` | Server-side request forgery. |
@@ -124,18 +126,18 @@ Full index with what each one covers: [`commands/README.md`](commands/README.md)
 
 | Path | Contents |
 |---|---|
-| `commands/` | 25 slash commands. |
+| `commands/` | 27 slash commands. |
 | `PROMPT.md` | The paste-able install prompt. |
 | `INSTALL.md` | Per-agent install paths. |
 | `SKILL.md` | The router the skill loads. |
 | `AGENTS.md` | Binding operating contract: scope gate, evidence, safety rails, stop conditions. |
-| `references/` | 26 deep documents — method, every vulnerability class, delivery. |
-| `workflows/` | 13 step-by-step playbooks for a full engagement. |
-| `checklists/` | 15 testable checklists, one per class plus the submission gate. |
+| `references/` | 29 deep documents — method, every vulnerability class, delivery. |
+| `workflows/` | 16 step-by-step playbooks for a full engagement. |
+| `checklists/` | 17 testable checklists, one per class plus the submission gate. |
 | `templates/` | Report templates for Intigriti, HackerOne, Bugcrowd, YesWeHack; PoC and CVSS worksheets. |
 | `prompts/` | 6 role prompts for sub-agents. |
-| `tools/` | 14 Python scripts, standard library only. |
-| `data/` | Severity matrix, common paths, sensitive patterns, takeover fingerprints, JWT secrets, parameters, subdomains. |
+| `tools/` | 20 Python scripts, standard library only. |
+| `data/` | Severity matrix, common paths, sensitive patterns, takeover fingerprints, JWT secrets, parameters, subdomains, SSRF sinks, high-risk params. |
 
 ---
 
@@ -145,12 +147,26 @@ Every tool is plain Python 3.10+ with no dependencies. Nothing needs installing;
 there is no `pip install` step. The commands work entirely by hand.
 
 ```bash
+# map a target
 python tools/scope.py --file scope.txt -o scope.json
 python tools/subdomains.py scope.json -o subs.json
 python tools/probe.py subs.json -o alive.json
-python tools/exposure.py alive.json -o exposures.json
-python tools/secrets.py alive.json -o secrets.json
-python tools/unauth_json.py alive.json -o collections.json
+
+# map an authenticated app from captured traffic
+python tools/har.py capture.har -o inventory.json --markdown map.md
+python tools/openapi.py openapi.json --markdown api.md
+
+# find the newest surface
+python tools/jsdiff.py old.js new.js --markdown new-surface.md
+python tools/jsdiff.py old.json new.json --inventory-diff
+
+# test authorization with two sessions
+python tools/authz.py urls.txt --a a.json --b b.json -o authz.json
+python tools/idor.py --a a.json --b b.json
+
+# rank the shortlist, then gate the report
+python tools/ev.py programs.json --markdown shortlist.md
+python tools/report_lint.py findings/<slug>/report.md --strict
 ```
 
 ---

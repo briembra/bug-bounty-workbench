@@ -7,7 +7,7 @@ npx bug-bounty-workbench setup
 ```
 
 That is the whole install for Claude Code, OpenCode, Cursor and Codex. It detects
-which agent you are in, copies the 25 commands and the method into that agent's
+which agent you are in, copies the 27 commands and the method into that agent's
 directories, records exactly what it wrote, and prints the next command.
 
 ```bash
@@ -59,7 +59,7 @@ If you prefer the plugin loader over the CLI:
 /plugin install bug-bounty-workbench@bug-bounty-workbench
 ```
 
-Restart the session. Same 25 commands, same skill.
+Restart the session. Same 27 commands, same skill.
 
 ---
 
@@ -103,7 +103,7 @@ Then in the agent: `/bbw-hunt https://app.example.com`.
 
 | Path | Contents |
 |---|---|
-| `commands/` | 25 slash commands, one per hunt stage and class. |
+| `commands/` | 27 slash commands, one per hunt stage and class. |
 | `SKILL.md` | The router the skill loads. |
 | `AGENTS.md` | The conduct contract: scope gate, evidence, safety rails. |
 | `references/` | 26 deep documents. |

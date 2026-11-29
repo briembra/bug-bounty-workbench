@@ -1,6 +1,6 @@
 # Commands
 
-25 commands. Each one is a complete procedure, not a prompt fragment: it names its
+27 commands. Each one is a complete procedure, not a prompt fragment: it names its
 inputs, its steps, its evidence standard, and its stop conditions.
 
 In Claude Code, Codex, Cursor and OpenCode these appear as `/bbw-hunt`, `/bbw-programs`,
@@ -37,6 +37,8 @@ without new information. Rules: [`../AGENTS.md`](../AGENTS.md#61-kill-and-pivot)
 | `/bbw-scope` | Turn a program page into one scope file with hosts, wildcards, exclusions and rules. |
 | `/bbw-recon` | Passive-first subdomain discovery, bounded resolution, bucket the results. |
 | `/bbw-surface` | Map one host: actors, objects, flows, endpoints, trust boundaries. |
+| `/bbw-diff` | Diff two versions — bundles, HAR inventories, API specs, repos — and rank what appeared. |
+| `/bbw-source` | Review a repo that is in scope: route table, guard order, sinks, secrets, then prove one. |
 
 ## Hunt a class
 
@@ -94,7 +96,8 @@ Step 1 … Step N — the procedure, with the exact commands.
 
 ```
 /bbw-programs → /bbw-scope → /bbw-recon → /bbw-surface
-/bbw-surface  → /bbw-idor | /bbw-auth | /bbw-ssrf | /bbw-xss | /bbw-injection | /bbw-files | /bbw-logic | /bbw-api
+/bbw-surface  → /bbw-diff (new release) | /bbw-source (repo in scope)
+any surface   → /bbw-idor | /bbw-auth | /bbw-ssrf | /bbw-xss | /bbw-injection | /bbw-files | /bbw-logic | /bbw-api
           → /bbw-graphql | /bbw-cloud | /bbw-secrets | /bbw-cache | /bbw-takeover | /bbw-mobile | /bbw-ai
 any finding → /bbw-chain → /bbw-score → /bbw-report → /bbw-dedup → /bbw-submit
 ```

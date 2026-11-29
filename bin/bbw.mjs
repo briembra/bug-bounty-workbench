@@ -57,12 +57,12 @@ Usage
   npx bug-bounty-workbench status              show what is installed
   npx bug-bounty-workbench uninstall [options] remove what setup wrote
 
-Commands install with a bbw- prefix, so typing bbw in your agent lists all 25:
+Commands install with a bbw- prefix, so typing bbw in your agent lists all 27:
   /bbw-hunt  /bbw-programs  /bbw-scope  /bbw-recon  /bbw-surface
-  /bbw-idor  /bbw-auth  /bbw-ssrf  /bbw-xss  /bbw-injection  /bbw-files
-  /bbw-logic  /bbw-api  /bbw-graphql  /bbw-cloud  /bbw-secrets  /bbw-cache
-  /bbw-takeover  /bbw-mobile  /bbw-ai  /bbw-chain  /bbw-score  /bbw-report
-  /bbw-dedup  /bbw-submit
+  /bbw-diff  /bbw-source  /bbw-idor  /bbw-auth  /bbw-ssrf  /bbw-xss
+  /bbw-injection  /bbw-files  /bbw-logic  /bbw-api  /bbw-graphql  /bbw-cloud
+  /bbw-secrets  /bbw-cache  /bbw-takeover  /bbw-mobile  /bbw-ai  /bbw-chain
+  /bbw-score  /bbw-report  /bbw-dedup  /bbw-submit
 
 Options
   --agent=<name>   ${agentNames().join(' | ')}   (repeatable, comma-separated)
@@ -144,7 +144,7 @@ function setup(args) {
     const spec = AGENTS[agent];
     console.log(`${bold(spec.label)}  ${dim(scopeLabel(scope, plan))}`);
     if (plan.commandsDir) {
-      console.log(`  25 commands  -> ${plan.commandsDir}`);
+      console.log(`  27 commands  -> ${plan.commandsDir}`);
     }
     if (plan.skillDir) console.log(`  method+skill -> ${plan.skillDir}`);
     console.log(`  files        ${outcome.files.length}${args.dryRun ? dim('  (dry run, nothing written)') : ''}`);
