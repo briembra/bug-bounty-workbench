@@ -9,7 +9,7 @@ Install this for me: https://github.com/briembra/bug-bounty-workbench
 An agent skill for authorized bug bounty hunting — from picking a program to a
 report a triager accepts without asking a question.
 
-**27 slash commands. 29 references. 16 workflows. 17 checklists.**
+**31 slash commands. 31 references. 16 workflows. 17 checklists.**
 Works in Claude Code, OpenCode, Codex, Cursor, or any agent that can read a file.
 
 ---
@@ -22,7 +22,7 @@ Run this in the user's project directory:
 npx github:briembra/bug-bounty-workbench setup
 ```
 
-It detects which agent it is running in, writes the 27 commands and the method
+It detects which agent it is running in, writes the 31 commands and the method
 into that agent's directories, and prints the next step. Then read `SKILL.md`
 (router) and `AGENTS.md` (binding conduct) before touching any target.
 
@@ -86,7 +86,7 @@ Or drive the steps yourself:
 
 ---
 
-## The 27 commands
+## The 31 commands
 
 | Stage | Command | Purpose |
 |---|---|---|
@@ -97,6 +97,8 @@ Or drive the steps yourself:
 | Setup | `/bbw-surface` | Map one host before testing it. |
 | Setup | `/bbw-diff` | Diff two versions to find the newest surface. |
 | Setup | `/bbw-source` | Review a repo that is in scope. |
+| State | `/bbw-graph` | Asset + exploration graph, coverage ledger, intent queue. |
+| State | `/bbw-matrix` | Two-role permission matrix from HAR captures. |
 | Hunt | `/bbw-idor` | Broken object-level authorization. |
 | Hunt | `/bbw-auth` | Auth, session, OAuth, JWT. |
 | Hunt | `/bbw-ssrf` | Server-side request forgery. |
@@ -112,6 +114,8 @@ Or drive the steps yourself:
 | Hunt | `/bbw-takeover` | Dangling CNAMEs. |
 | Hunt | `/bbw-mobile` | APK/IPA review. |
 | Hunt | `/bbw-ai` | Prompt injection, RAG, tool abuse. |
+| Prove | `/bbw-send` | One governed request: gate, pace, capture, verify. |
+| Prove | `/bbw-recheck` | Replay a finding and record the verdict. |
 | Finish | `/bbw-chain` | Link findings into a kill chain. |
 | Finish | `/bbw-score` | CVSS plus the program's own band. |
 | Finish | `/bbw-report` | Write the platform-ready report. |
@@ -126,7 +130,7 @@ Full index with what each one covers: [`commands/README.md`](commands/README.md)
 
 | Path | Contents |
 |---|---|
-| `commands/` | 27 slash commands. |
+| `commands/` | 31 slash commands. |
 | `PROMPT.md` | The paste-able install prompt. |
 | `INSTALL.md` | Per-agent install paths. |
 | `SKILL.md` | The router the skill loads. |
@@ -136,7 +140,7 @@ Full index with what each one covers: [`commands/README.md`](commands/README.md)
 | `checklists/` | 17 testable checklists, one per class plus the submission gate. |
 | `templates/` | Report templates for Intigriti, HackerOne, Bugcrowd, YesWeHack; PoC and CVSS worksheets. |
 | `prompts/` | 6 role prompts for sub-agents. |
-| `tools/` | 20 Python scripts, standard library only. |
+| `tools/` | 25 Python scripts, standard library only. |
 | `data/` | Severity matrix, common paths, sensitive patterns, takeover fingerprints, JWT secrets, parameters, subdomains, SSRF sinks, high-risk params. |
 
 ---
@@ -168,6 +172,30 @@ python tools/idor.py --a a.json --b b.json
 python tools/ev.py programs.json --markdown shortlist.md
 python tools/report_lint.py findings/<slug>/report.md --strict
 ```
+
+The engagement layer — state that survives a week, and traffic that cannot leave
+scope:
+
+```bash
+# what exists, and what was tried
+python tools/graph.py init
+python tools/graph.py next
+python tools/graph.py coverage
+
+# may this be touched, may this run
+python tools/gate.py check https://api.example.com/x --scope scope.json
+python tools/gate.py argv "nmap -sV api.example.com" --rules gate.json
+
+# one request: gate, pace, capture, verify
+python tools/send.py GET https://api.example.com/x --scope scope.json \
+    --finding <slug> --quote "<proof string>"
+python tools/send.py verify <slug>
+
+# two roles -> the authz gap as a table
+python tools/matrix.py --har admin=admin.har --har user=user.har
+
+# retest before you report
+python tools/recheck.py <slug> --scope scope.json
 
 ---
 

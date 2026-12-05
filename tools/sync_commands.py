@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copy the 25 command files into an agent's command directory.
+"""Copy the 31 command files into an agent's command directory.
 
 The commands live once, in `commands/`. Every agent wants them somewhere else
 under a slightly different name. This copies them, converts the frontmatter key

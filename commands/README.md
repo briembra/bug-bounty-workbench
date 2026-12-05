@@ -1,6 +1,6 @@
 # Commands
 
-27 commands. Each one is a complete procedure, not a prompt fragment: it names its
+31 commands. Each one is a complete procedure, not a prompt fragment: it names its
 inputs, its steps, its evidence standard, and its stop conditions.
 
 In Claude Code, Codex, Cursor and OpenCode these appear as `/bbw-hunt`, `/bbw-programs`,
@@ -40,6 +40,13 @@ without new information. Rules: [`../AGENTS.md`](../AGENTS.md#61-kill-and-pivot)
 | `/bbw-diff` | Diff two versions — bundles, HAR inventories, API specs, repos — and rank what appeared. |
 | `/bbw-source` | Review a repo that is in scope: route table, guard order, sinks, secrets, then prove one. |
 
+## Keep the state
+
+| Command | What it does |
+|---|---|
+| `/bbw-graph` | Two linked graphs in one SQLite file: what exists, and what was tried with what result. Coverage ledger, intent queue, budget and kill-pivot. |
+| `/bbw-matrix` | Two roles or two tenants, one HAR each, normalised paths — the authz gaps as a table. |
+
 ## Hunt a class
 
 | Command | What it does |
@@ -59,6 +66,13 @@ without new information. Rules: [`../AGENTS.md`](../AGENTS.md#61-kill-and-pivot)
 | `/bbw-takeover` | Dangling CNAMEs — prove it, claim the minimum, release it. |
 | `/bbw-mobile` | APK/IPA review: keys, endpoints, storage, deep links, pinning. |
 | `/bbw-ai` | Prompt injection, system prompt leakage, RAG disclosure, tool-call abuse. |
+
+## Prove it
+
+| Command | What it does |
+|---|---|
+| `/bbw-send` | One governed request: scope gate, per-host pacing, capture with sha256, redaction, then verify the evidence. |
+| `/bbw-recheck` | Replay a captured finding and record the verdict: still reproducible, fixed, changed, cannot confirm. |
 
 ## Finish it
 
@@ -97,9 +111,12 @@ Step 1 … Step N — the procedure, with the exact commands.
 ```
 /bbw-programs → /bbw-scope → /bbw-recon → /bbw-surface
 /bbw-surface  → /bbw-diff (new release) | /bbw-source (repo in scope)
+setup         → /bbw-graph (record the assets, queue the intents)
 any surface   → /bbw-idor | /bbw-auth | /bbw-ssrf | /bbw-xss | /bbw-injection | /bbw-files | /bbw-logic | /bbw-api
           → /bbw-graphql | /bbw-cloud | /bbw-secrets | /bbw-cache | /bbw-takeover | /bbw-mobile | /bbw-ai
-any finding → /bbw-chain → /bbw-score → /bbw-report → /bbw-dedup → /bbw-submit
+two roles     → /bbw-matrix → /bbw-idor
+any candidate → /bbw-send (capture + verify) → /bbw-recheck
+any finding   → /bbw-chain → /bbw-score → /bbw-report → /bbw-dedup → /bbw-submit
 ```
 
 `/bbw-hunt` runs that whole path on one target when you do not want to drive each step.

@@ -1,5 +1,72 @@
 # Changelog
 
+## 1.5.0 — 2026-12-05
+
+The engagement gets a memory and every reportable request gets a gate.
+
+The method knew how to hunt. It had no answer for "what have I already tried, on
+which asset, and what happened" — so coverage lived in the hunter's head and died
+there. And a finding's evidence was whatever the last Burp tab happened to show.
+
+**Five new tools, all stdlib-only.**
+
+- `tools/graph.py` — the engagement graph: two linked SQLite graphs, one for assets
+  (root domain, subdomain, ip, service, app, endpoint) and one for exploration
+  (goal, intent, fact, finding, hint), joined by anchors. `coverage` prints which
+  assets have a finished intent; `next` prints the queue — open intents first, then
+  every live asset nothing has been anchored to. A finding that does not hang off
+  an asset cannot be created.
+- `tools/gate.py` — two questions, one tool. `check` answers "is this URL or host in
+  scope": wildcard semantics with the apex rule, exclusions before inclusions, CIDR
+  for IPs, DNS resolution, and an **ask** when a name resolves into private or
+  link-local space. `argv` answers "may this command run": rules are argv prefixes,
+  not substrings, so `["git","push"]` matches `git push --force` and not
+  `git -C /repo push`. Compounds, redirects, subshells and wrappers inherit no
+  allow, and a built-in deny list covers the ways to destroy a box or a database.
+  Exit codes are shell-usable: 0 allow, 3 ask, 4 deny.
+- `tools/send.py` — one governed request in four steps: gate, pace, send, record. A
+  per-host token bucket in `.bbw/noise.json` (quiet 2/s, balanced 5/s, aggressive
+  20/s) so separate invocations share one budget; no silent redirect follow; no
+  `POST` retry; `DELETE`/`PUT`/`PATCH` need `--allow-write`. Captures
+  `NNN-request.http` / `NNN-response.http` with a sha256 for each, redacts
+  Cookie/Authorization/API-key headers on both halves, keeps an unredacted replay
+  file, and records `body_sha256` for later comparison. `verify` checks the pairs,
+  the hashes, the auth wall and every string in `quote.txt`.
+- `tools/matrix.py` — two roles or two tenants from HAR captures, paths normalised
+  so an id is not new surface, and the four rows that matter: `authz-gap`,
+  `bola-candidate`, `write-candidate`, `hidden-surface`.
+- `tools/recheck.py` — replays a finding through the same gate and bucket and
+  records `still reproducible` / `fixed` / `changed` / `cannot confirm`, with
+  `recheck.json` and one line in `notes.md`.
+
+**Four new commands.**
+
+- `/bbw-graph` — init, load the surface, turn the plan into intents, work the queue
+  under a budget, anchor the finding, read the holes.
+- `/bbw-send` — the four-step request, define-the-claim-first, then verify before
+  writing a word.
+- `/bbw-matrix` — two HAR captures, the authz table, then prove one row with a real
+  request.
+- `/bbw-recheck` — the retest, and how to read `changed` without misreading it.
+
+**Two new references.**
+
+- [`references/30-engagement-graph.md`](references/30-engagement-graph.md) — the two
+  graphs, anchors, the coverage ledger, the intent queue, the budget table, and the
+  failure modes (coverage stuck at 0%, findings that cannot be reproduced).
+- [`references/31-governed-requests.md`](references/31-governed-requests.md) — gate
+  grammar, noise profiles, capture layout, the three hashes and what each one
+  proves, verification levels, and the retest verdict table.
+
+**Contract changes.**
+
+- `AGENTS.md` §2 now defines three evidence levels — `captured`, `verified`,
+  `reproducible` — and says to report only `verified`.
+- `AGENTS.md` §3 names `send.py` as the enforcing path for the rate caps and
+  `gate.py argv` for command gating.
+- `AGENTS.md` §6.1 gains the per-intent budget table and the `graph.py node set`
+  step in the pivot procedure, so a dead intent is recorded instead of remembered.
+
 ## 1.4.0 — 2026-11-29
 
 More tools, more surface, research behind both.

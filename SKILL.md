@@ -17,7 +17,7 @@ Read this file first. It routes. Everything deep lives in `references/`,
 `workflows/`, `checklists/`, and `templates/`.
 
 > **How this is used:** paste the block in [`PROMPT.md`](PROMPT.md) into your
-> agent. It clones the repository, installs the 27 commands for whichever agent
+> agent. It clones the repository, installs the 31 commands for whichever agent
 > is running (`tools/sync_commands.py`), loads this file and `AGENTS.md`, then
 > waits for a target. Per-agent detail is in [`INSTALL.md`](INSTALL.md). If you
 > are the agent reading this, install the commands, then continue at the
@@ -103,7 +103,7 @@ If a reply is longer than it needs to be, it is wrong even if it is correct.
 
 ## Command index
 
-27 commands ship with this method. Each is a complete procedure in `commands/`
+31 commands ship with this method. Each is a complete procedure in `commands/`
 with its own input, steps, output shape and stop conditions. The full index is
 [`commands/README.md`](commands/README.md).
 
@@ -111,7 +111,9 @@ with its own input, steps, output shape and stop conditions. The full index is
 |---|---|
 | Start | [`/bbw-hunt`](commands/hunt.md) · [`/bbw-programs`](commands/programs.md) |
 | Setup | [`/bbw-scope`](commands/scope.md) · [`/bbw-recon`](commands/recon.md) · [`/bbw-surface`](commands/surface.md) · [`/bbw-diff`](commands/diff.md) · [`/bbw-source`](commands/source.md) |
+| Memory | [`/bbw-graph`](commands/graph.md) · [`/bbw-matrix`](commands/matrix.md) |
 | Hunt | [`/bbw-idor`](commands/idor.md) · [`/bbw-auth`](commands/auth.md) · [`/bbw-ssrf`](commands/ssrf.md) · [`/bbw-xss`](commands/xss.md) · [`/bbw-injection`](commands/injection.md) · [`/bbw-files`](commands/files.md) · [`/bbw-logic`](commands/logic.md) · [`/bbw-api`](commands/api.md) · [`/bbw-graphql`](commands/graphql.md) · [`/bbw-cloud`](commands/cloud.md) · [`/bbw-secrets`](commands/secrets.md) · [`/bbw-cache`](commands/cache.md) · [`/bbw-takeover`](commands/takeover.md) · [`/bbw-mobile`](commands/mobile.md) · [`/bbw-ai`](commands/ai.md) |
+| Prove | [`/bbw-send`](commands/send.md) · [`/bbw-recheck`](commands/recheck.md) |
 | Finish | [`/bbw-chain`](commands/chain.md) · [`/bbw-score`](commands/score.md) · [`/bbw-report`](commands/report.md) · [`/bbw-dedup`](commands/dedup.md) · [`/bbw-submit`](commands/submit.md) |
 
 If the agent has not installed the commands, read the matching file and follow it
@@ -134,7 +136,9 @@ Pick the entry point from what the user gave you.
 | A release shipped, two versions exist | [new surface](workflows/14-new-surface-diff.md) → [modern techniques](references/27-modern-techniques-2026.md) |
 | A repo that is in scope | [source review](references/28-source-review.md) → [workflow](workflows/15-source-review.md) |
 | "I have a 401/403" or a login page | [auth and sessions](references/05-authentication-and-sessions.md) |
-| "I have two accounts" or object ids | [BOLA/IDOR](references/06-authorization-idor-bola.md) → [modern authz patterns](references/29-authz-modern-patterns.md) |
+| "I have two accounts" or object ids | [BOLA/IDOR](references/06-authorization-idor-bola.md) → [modern authz patterns](references/29-authz-modern-patterns.md) → `/bbw-matrix` |
+| "What have I already tried?" / lost the thread | [engagement graph](references/30-engagement-graph.md) → `/bbw-graph` |
+| A finding to prove or re-test | [governed requests](references/31-governed-requests.md) → `/bbw-send`, `/bbw-recheck` |
 | A parameter, form, or API field | [injection](references/07-injection.md), [XSS](references/09-xss-and-client-side.md) |
 | A URL fetcher, import, webhook, preview | [SSRF](references/08-ssrf.md) |
 | A file upload, export, archive | [file handling](references/10-file-handling.md) |
@@ -278,6 +282,25 @@ python tools/report.py finding.yaml -o report.md
 python tools/report_lint.py findings/<slug>/report.md --strict
 ```
 
+**The engagement layer.** Five tools that keep state and govern traffic:
+
+```bash
+python tools/graph.py init                  # asset + exploration graph in .bbw/graph.db
+python tools/graph.py next                  # the intent queue
+python tools/graph.py coverage              # which assets have a finished intent
+python tools/gate.py check <url> --scope scope.json     # 0 allow, 3 ask, 4 deny
+python tools/gate.py argv "nmap -sV <host>" --rules gate.json
+python tools/send.py GET <url> --scope scope.json --finding <slug> --quote "<proof>"
+python tools/send.py verify <slug>          # hashes, pairs, quotes, auth walls
+python tools/matrix.py --har admin=a.har --har user=u.har -o matrix.json
+python tools/recheck.py <slug> --scope scope.json       # still reproducible / fixed / changed
+```
+
+`gate.py` is the scope decision; `send.py` is the only path a reportable request
+takes; `recheck.py` is the retest. Detail:
+[engagement graph](references/30-engagement-graph.md),
+[governed requests](references/31-governed-requests.md).
+
 Read [tooling](references/24-tooling.md) before using them. Each tool prints what
 it did, what it skipped, and why — trust the skip reasons.
 
@@ -324,7 +347,9 @@ If a task requires one of these, say so and propose the in-scope alternative.
 [24 tooling](references/24-tooling.md),
 [26 mindset](references/26-mindset-and-process.md),
 [27 modern techniques 2026](references/27-modern-techniques-2026.md),
-[28 source review](references/28-source-review.md)
+[28 source review](references/28-source-review.md),
+[30 engagement graph](references/30-engagement-graph.md),
+[31 governed requests](references/31-governed-requests.md)
 
 **Classes** — [05 auth/session](references/05-authentication-and-sessions.md),
 [06 BOLA/IDOR](references/06-authorization-idor-bola.md),

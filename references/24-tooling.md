@@ -354,6 +354,79 @@ placeholders, and length. Required failures exit 1 under `--strict`.
 
 ---
 
+## The engagement layer
+
+Five tools that keep state and govern traffic. They are not part of the recon
+pipeline; they are what stops the pipeline from repeating itself and from leaving
+scope.
+
+```
+graph.py  <-- assets, intents, coverage, queue
+gate.py   <-- scope decision + command decision
+send.py   <-- gate -> pace -> send -> capture -> verify
+matrix.py <-- two roles -> authz table
+recheck.py<-- replay -> verdict
+```
+
+### graph.py
+
+Two linked SQLite graphs in `.bbw/graph.db`. Asset graph: what exists. Exploration
+graph: what was tried, with what result and why. Anchors join them, and a finding
+without an anchor cannot be created.
+
+```bash
+python tools/graph.py init
+python tools/graph.py asset add --kind subdomain --value api.acme.com --parent 1
+python tools/graph.py node add --kind intent --title "swap id across tenants" --asset 3
+python tools/graph.py node set 2 --status done --body "200 with the other tenant's invoice"
+python tools/graph.py coverage      # which assets have a finished intent
+python tools/graph.py next          # open intents, then untested live assets
+python tools/graph.py export -o graph.json
+```
+
+`references/30-engagement-graph.md`.
+
+### gate.py
+
+```bash
+python tools/gate.py check https://api.acme.com/v1/orders/42 --scope scope.json
+python tools/gate.py argv "nmap -sV api.acme.com" --rules gate.json --default ask
+```
+
+`check`: exclusions before inclusions, wildcard apex rule, CIDR for IPs, DNS
+resolution, ask on private space. `argv`: prefix rules, no inheritance through
+compounds/wrappers/subshells, built-in deny list. Exit 0 allow, 3 ask, 4 deny.
+
+### send.py
+
+```bash
+python tools/send.py GET <url> --scope scope.json --finding <slug> --quote "<proof>"
+python tools/send.py verify <slug>
+```
+
+Gate, per-host bucket, send without following redirects, capture both halves with
+sha256, redact credentials, keep a replay file for re-testing. `verify` checks the
+hashes, the auth wall and every quote. `references/31-governed-requests.md`.
+
+### matrix.py
+
+```bash
+python tools/matrix.py --har admin=admin.har --har user=user.har -o matrix.json
+```
+
+Normalised paths, per-role status, four candidate classes. A map, not a finding.
+
+### recheck.py
+
+```bash
+python tools/recheck.py <slug> --scope scope.json
+```
+
+`still reproducible` / `fixed` / `changed` / `cannot confirm`, with `recheck.json`
+and a line in `notes.md`. Re-run before every report.
+
+---
+
 ## Writing your own tool
 
 If a tool is missing, the rules from `CONTRIBUTING.md` apply:

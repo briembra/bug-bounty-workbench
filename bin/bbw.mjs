@@ -144,7 +144,7 @@ function setup(args) {
     const spec = AGENTS[agent];
     console.log(`${bold(spec.label)}  ${dim(scopeLabel(scope, plan))}`);
     if (plan.commandsDir) {
-      console.log(`  27 commands  -> ${plan.commandsDir}`);
+      console.log(`  31 commands  -> ${plan.commandsDir}`);
     }
     if (plan.skillDir) console.log(`  method+skill -> ${plan.skillDir}`);
     console.log(`  files        ${outcome.files.length}${args.dryRun ? dim('  (dry run, nothing written)') : ''}`);

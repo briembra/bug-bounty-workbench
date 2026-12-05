@@ -82,9 +82,22 @@ findings/<slug>/
 
 Redact: cookies, tokens, real third-party PII. Keep enough to reproduce.
 
+**Verification levels.** Evidence is not "captured", it is measured:
+
+| Level | Requirement |
+|---|---|
+| `captured` | request and response on disk, unverified |
+| `verified` | both halves intact (sha256 matches the manifest), status is not a 401/403 auth wall, and every proof string in `quote.txt` appears verbatim in a response |
+| `reproducible` | the finding re-ran through `tools/recheck.py` and still answers the same |
+
+Report only `verified` evidence. A claim built on a `captured`-only folder is a
+guess with a screenshot. `python tools/send.py verify <slug>` sets the level and
+writes `verify.json` next to the evidence; `python tools/recheck.py <slug>` adds
+`recheck.json`. Detail: [`references/31-governed-requests.md`](references/31-governed-requests.md).
+
 **Never** `200 OK` a page and call it exposure. Fetch the JSON, count the
 records, show the field names, show one redacted value. A 401 that returns
-`{"message":"Unauthenticated"}` is closed — say so and move on.
+`{"message":"Unauthenticated"}` is closed - say so and move on.
 
 ---
 
@@ -107,6 +120,20 @@ Never, under any framing:
 global, 300 requests per host per engagement unless the program states
 otherwise. Back off on 429/503. If a WAF starts returning 403 for everything,
 stop and reduce.
+
+The caps are enforced, not remembered:
+
+```bash
+python tools/gate.py check <url> --scope scope.json        # 0 allow, 3 ask, 4 deny
+python tools/send.py GET <url> --scope scope.json --finding <slug>   # quiet profile
+python tools/gate.py argv "<command>" --rules gate.json --default ask
+```
+
+`tools/send.py` is a per-host token bucket stored in `.bbw/noise.json`, so a loop
+of separate invocations still shares one budget. It never retries a `POST`; a
+duplicated write is damage you caused. It refuses `DELETE`/`PUT`/`PATCH` without
+`--allow-write`. It does not follow redirects silently. Use it for any request that
+will end up in a report ([`references/31-governed-requests.md`](references/31-governed-requests.md)).
 
 **Test data hygiene.** Mark every object you create with a recognizable tag
 (`bbtest-<date>`). Delete what you can. Do not leave uploaded shells, test
@@ -219,7 +246,7 @@ Grinding a dead target is the most common way a hunt consumes a week for nothing
 When a target is finished, say so and move to the next one. Do not ask permission
 for that; the engagement continues either way.
 
-**Kill criteria — any one is enough to leave:**
+**Kill criteria - any one is enough to leave:**
 
 | Signal | Threshold |
 |---|---|
@@ -230,13 +257,25 @@ for that; the engagement continues either way.
 | Blocked | WAF or auth wall where the only way through breaks the rules |
 | Nothing to test | scope resolves to parked pages, 404s, or static marketing |
 
+**Budget before work.** Every intent declares its box before the first request
+(`references/30-engagement-graph.md`, budget table): authz 45 min, injection 60,
+logic 90, surface 30. When the box expires, say so and pivot. The box is written
+down because the one you keep in your head always stretches.
+
 **Then, in this order:**
 
-1. One line: `dead — <reason>` (which criterion fired). No essay.
+1. One line: `dead - <reason>` (which criterion fired). No essay.
 2. Append it to `engagements/<program>/dead.md`: asset, class tried, criterion,
    date. This is why you do not repeat it next month.
-3. Take the next item from `engagements/shortlist.md` — newest surface first.
-4. If the shortlist is empty, return to selection (`/bbw-programs --fresh`) rather
+3. Mark the intent in the graph, so coverage reflects the decision:
+
+   ```bash
+   python tools/graph.py node set <id> --status dead --body "<reason>; re-open if <condition>"
+   ```
+
+4. Take the next item from `engagements/shortlist.md` - newest surface first, then
+   `python tools/graph.py next` for the untested live asset.
+5. If the shortlist is empty, return to selection (`/bbw-programs --fresh`) rather
    than re-testing something already marked dead.
 
 **Never** re-run the same class on the same asset without a new hypothesis. A new
