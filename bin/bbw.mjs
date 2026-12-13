@@ -57,12 +57,14 @@ Usage
   npx bug-bounty-workbench status              show what is installed
   npx bug-bounty-workbench uninstall [options] remove what setup wrote
 
-Commands install with a bbw- prefix, so typing bbw in your agent lists all 27:
+Commands install with a bbw- prefix, so typing bbw in your agent lists all 31:
   /bbw-hunt  /bbw-programs  /bbw-scope  /bbw-recon  /bbw-surface
-  /bbw-diff  /bbw-source  /bbw-idor  /bbw-auth  /bbw-ssrf  /bbw-xss
-  /bbw-injection  /bbw-files  /bbw-logic  /bbw-api  /bbw-graphql  /bbw-cloud
-  /bbw-secrets  /bbw-cache  /bbw-takeover  /bbw-mobile  /bbw-ai  /bbw-chain
-  /bbw-score  /bbw-report  /bbw-dedup  /bbw-submit
+  /bbw-diff  /bbw-source  /bbw-graph  /bbw-matrix  /bbw-send
+  /bbw-recheck  /bbw-idor  /bbw-auth  /bbw-ssrf  /bbw-xss
+  /bbw-injection  /bbw-files  /bbw-logic  /bbw-api  /bbw-graphql
+  /bbw-cloud  /bbw-secrets  /bbw-cache  /bbw-takeover  /bbw-mobile
+  /bbw-ai  /bbw-chain  /bbw-score  /bbw-report  /bbw-dedup
+  /bbw-submit
 
 Options
   --agent=<name>   ${agentNames().join(' | ')}   (repeatable, comma-separated)
